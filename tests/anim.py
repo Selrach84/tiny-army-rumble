@@ -1,0 +1,13 @@
+ROOT=__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+import sys,time,subprocess;sys.path.insert(0,ROOT+"/tools")
+from play import *
+hook=lambda c="state",v=0: lu(f"return game.ServerScriptService.Server.Main.TestHook:Invoke('{c}',{v})").strip()
+if "Mode: Play" in call("get_studio_state"): sys.exit("USER IS PLAYING")
+subprocess.run(["python3",ROOT+"/tools/push.py"])
+call("start_stop_play",{"is_start":True}); time.sleep(5)
+call("user_keyboard_input",{"datamodel_type":"Client","actions":[{"action":"keyDown","key_code":"D"},{"action":"wait","wait_time_ms":1500},{"action":"keyUp","key_code":"D"}]}); time.sleep(1)
+def ask(args,ev,delay): lu(f"local done=false local c c=game.ReplicatedStorage.Net.Events.OnClientEvent:Connect(function(k,l) if k=='batch' then for _,e in l do if e.e=='{ev}' then done=true end end end end) game.ReplicatedStorage.Net.Ask:FireServer({args}) local t=os.clock() while not done and os.clock()-t<1 do task.wait() end c:Disconnect() task.wait({delay})","Client")
+ask("'merge'","merge",.08); print("spin",shot("spin")); time.sleep(1)
+lu("game.ReplicatedStorage.Net.Ask:FireServer('test')","Client"); time.sleep(.4); ask("'merge'","merge",.36); print("beam",shot("beam")); time.sleep(1.5)
+hook("xp",70); lu("game.ReplicatedStorage.Net.Ask:FireServer('choose','Guard')","Client"); hook("ready"); ask("'use','E',1,0","cast",.4); print("wall",shot("wall")); time.sleep(1.5)
+print(lu("local n=0 for _,t in game.Players.LocalPlayer.PlayerGui.Hud:GetDescendants() do if t:IsA('TextLabel') and t.Text:find('/3$') then n=t.Text end end return n","Client")); print("console",call("get_console_output")[-900:]); call("start_stop_play",{"is_start":False})
